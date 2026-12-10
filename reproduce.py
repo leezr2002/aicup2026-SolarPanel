@@ -80,13 +80,15 @@ def _build_cross_cause_robust_reason_bank(manifest: Dict[str, Any], out_path: Pa
 
     def _best_hm(target_cats: List[str]) -> Tuple[str, float, Dict[str, float]]:
         pool = sorted({r for c in target_cats for r in cause_refs.get(c, [])})
-        best_s, best_hm, best_vec = pool[0], -1.0, {}
+        best_s, best_key, best_hm, best_vec = pool[0], (-1.0, -1.0), -1.0, {}
         for cand in pool:
             vec = {c: max(pair_score[(cand, r)] for r in cause_refs[c]) for c in target_cats}
             vals = list(vec.values())
             hm = len(vals) / sum(1.0 / max(v, 1e-6) for v in vals) if all(v > 0 for v in vals) else 0.0
-            if hm > best_hm:
-                best_hm, best_s, best_vec = hm, cand, vec
+            mean_all = float(np.mean([pair_score[(cand, r)] for c in target_cats for r in cause_refs[c]]))
+            key = (round(hm, 6), round(mean_all, 6))
+            if key > best_key:
+                best_key, best_hm, best_s, best_vec = key, hm, cand, vec
         return best_s, best_hm, best_vec
 
     eo_canon, eo_hm, eo_vec = _best_hm(list(EO_CATEGORIES))
@@ -369,13 +371,15 @@ def _infer_ir_s4_from_weights(cfg: Dict[str, Any], weights_dir: Path, run_dir: P
 
             sib_v3, fz3_i = compute_ir_sibling_frame_channels(pad_inv)
             l3_i, cp3_i = _predict_ir_v2_models(m_v3, sib_v3, device)
-            la2, _ = _predict_ir_v2_models(m_v2a, np.stack(pad_a, axis=0), device)
-            lb2, _ = _predict_ir_v2_models(m_v2b, np.stack(build_relative_temp_channels(g_inv, pad_inv), axis=0), device)
+            la2, ca2 = _predict_ir_v2_models(m_v2a, np.stack(pad_a, axis=0), device)
+            lb2, cb2 = _predict_ir_v2_models(m_v2b, np.stack(build_relative_temp_channels(g_inv, pad_inv), axis=0), device)
             wa = 0.35 if is_col else 0.40
             v2_i = wa * la2 + (1.0 - wa) * lb2
+            cp2_i = 0.4 * ca2 + 0.6 * cb2
+            cp3_blend_i = 0.60 * cp3_i + 0.40 * cp2_i
 
             l5_list.append(l5_i); fz5_list.append(fz5_i); cp5_list.append(cp5_i)
-            l3_list.append(l3_i); fz3_list.append(fz3_i); cp3_list.append(cp3_i)
+            l3_list.append(l3_i); fz3_list.append(fz3_i); cp3_list.append(cp3_blend_i)
             v2_list.append(v2_i)
             if fi % 100 == 0 or fi == len(fkeys):
                 print(f"[Infer IR S4] {fi}/{len(fkeys)} frames ({len(keys_t)} panels, {time.time()-t0:.0f}s)", flush=True)
@@ -449,29 +453,29 @@ def _infer_ir_s4_from_weights(cfg: Dict[str, Any], weights_dir: Path, run_dir: P
             match_hot = (
                 (hm["share"] >= float(gr_rules["match_hot_min_share"]))
                 & (hm["hc"] >= float(gr_rules["match_hot_min_corr"]))
-                & (hm["amp"] >= float(gr_rules["match_hot_min_amp"]))
-                & (hm["vc"] >= int(gr_rules["match_hot_min_views"]))
+                & (hm["amp"] > float(gr_rules["match_hot_min_amp"]))
+                & ((hm["n_views"] >= int(gr_rules["match_hot_min_views"])) | (hm["hc"] > hm["nc"]))
             )
-            is_hot = (g_prob >= thr_gray) | is_strip | match_hot
-            # Track consensus boost
-            min_v = int(gr_rules["track_consensus_min_views"])
-            min_f = float(gr_rules["track_consensus_min_frac"])
-            by_tr: Dict[int, List[int]] = collections.defaultdict(list)
-            for pos, tid in enumerate(g_tracks.tolist()):
-                by_tr[tid].append(pos)
-            for tid, ps in by_tr.items():
-                if len(ps) >= min_v and is_hot[ps].mean() >= min_f:
-                    is_hot[ps] = True
+            strong_frames = {k for k, q in zip(gray_keys, match_hot & (g_prob >= thr_gray)) if q}
+            match_hot &= (
+                (hm["n_views"] >= int(gr_rules["match_hot_min_views"]))
+                | (g_prob >= thr_gray)
+                | np.array([k in strong_frames for k in gray_keys], dtype=bool)
+            )
+            is_g04_crack = hm["g04_share"] >= 0.50
+            keep_hot = is_strip | match_hot | (g_prob >= thr_gray)
 
             byp_i = IR_CATEGORIES.index("hotspot_bypass")
+            other_i = [ii for ii in range(len(IR_CATEGORIES)) if ii != byp_i]
             for pos, (k, i) in enumerate(zip(gray_keys, gray_idxs)):
                 o = geo_ir[k][i]
                 tid = int(g_tracks[pos])
-                if bool(is_hot[pos]):
+                if bool(keep_hot[pos]):
                     if bool(is_strip[pos]):
                         cat = "hotspot_bypass"
+                    elif bool(is_g04_crack[pos]):
+                        cat = "hotspot_module_crack"
                     else:
-                        other_i = [ii for ii in range(len(IR_CATEGORIES)) if ii != byp_i]
                         cat = IR_CATEGORIES[other_i[int(np.argmax(g_cprob[pos, other_i]))]]
                     canon = bank_ir["categories"].get(cat, bank_ir["fallback"]["hotspot"])["canonical_reason"]
                     pred_gray[k].append({
@@ -534,9 +538,9 @@ def run_mode_train(cfg: Dict[str, Any], run_dir: Path) -> int:
     from src.stage0_prep import run_stage0
     from src.stage1_geo import run_stage1
     from src.stage2_track import run_stage2
-    from src.stage3_eo import _build_eo_crop_cache
+    from src.stage3_eo import _extract_eo_train_crops
     from src.stage3_eo_v5 import run_stage3_v5
-    from src.stage4_ir_base import _build_ir_crop_caches
+    from src.stage4_ir_base import _extract_ir_train_caches
     from src.stage4_ir_v2 import run_stage4_v2
     from src.stage4_ir_v3 import run_stage4_v3
     from src.stage4_ir_v5 import run_stage4_v5
@@ -558,24 +562,24 @@ def run_mode_train(cfg: Dict[str, Any], run_dir: Path) -> int:
     run_stage2(cfg, run_dir, mode="full")
 
     # Stage 3 EO v5 (100% Real Positives + Bird-Poop HN)
-    _build_eo_crop_cache(manifest, cfg, run_dir / "stage3_eo")
-    run_stage3_v5(cfg, run_dir, run_dir, run_dir, epochs=int(cfg["stage3_eo"]["epochs"]))
-    apply_eo_v5_consensus(cfg, run_dir, run_dir, run_dir, weights=(1.0, 0.0, 0.0), use_eo_tracks=False)
+    _extract_eo_train_crops(manifest["train"]["EO"], int(cfg["stage3_eo"]["image_size"]), run_dir / "stage3_eo")
+    run_stage3_v5(cfg, base_run_dir=run_dir, v3_run_dir=run_dir, v5_run_dir=run_dir, epochs=int(cfg["stage3_eo"]["epochs"]))
+    apply_eo_v5_consensus(cfg, v1_dir=run_dir, v3_dir=run_dir, v5_dir=run_dir, weights=(1.0, 0.0, 0.0), use_eo_tracks=False)
 
     # Stage 4 IR v2 + v3 + v5 ensemble
     pal = np.load(run_dir / "stage0_prep" / "palette.npz")
-    _build_ir_crop_caches(manifest, pal["lut"], cfg, run_dir / "stage4_ir_base")
+    _extract_ir_train_caches(manifest["train"]["IR"], int(cfg["stage4_ir_base"]["image_size"]), pal["lut"], run_dir / "stage4_ir_base")
     v2_dir = run_dir / "stage4_v2_sub"
     v3_dir = run_dir / "stage4_v3_sub"
     for d in (v2_dir, v3_dir):
         for sub in ("stage0_prep", "stage1_geo", "stage2_track"):
             _copy_if_exists(run_dir / sub, d / sub)
-    run_stage4_v2(cfg, run_dir, v2_dir, epochs=int(cfg["stage4_ir_base"]["epochs"]), run_test_inference=True)
-    run_stage4_v3(cfg, run_dir, v2_dir, v3_dir, epochs=int(cfg["stage4_ir_base"]["epochs"]), run_test_inference=True)
+    run_stage4_v2(cfg, base_run_dir=run_dir, v2_run_dir=v2_dir, epochs=int(cfg["stage4_ir_base"]["epochs"]), run_test_inference=True)
+    run_stage4_v3(cfg, base_run_dir=run_dir, v3_run_dir=v3_dir, v2_run_dir=v2_dir, epochs=int(cfg["stage4_ir_base"]["epochs"]), run_test_inference=True)
     shutil.copy2(v3_dir / "stage4_ir_base" / "ir_oof_scores.npz", v3_dir / "stage4_ir_base" / "ir_oof_scores_raw_v3.npz")
     shutil.copy2(v3_dir / "stage4_ir_base" / "base_ir_scores.npz", v3_dir / "stage4_ir_base" / "base_ir_scores_raw_v3.npz")
-    run_stage4_v5(cfg, run_dir, v3_dir, run_dir, epochs=int(cfg["stage4_ir_base"]["epochs"]))
-    apply_ir_v5_s4_consensus(cfg, run_dir, v2_dir, v3_dir, run_dir)
+    run_stage4_v5(cfg, base_run_dir=run_dir, v3_run_dir=v3_dir, v5_run_dir=run_dir, epochs=int(cfg["stage4_ir_base"]["epochs"]))
+    apply_ir_v5_s4_consensus(cfg, v1_dir=run_dir, v2_dir=v2_dir, v3_dir=v3_dir, v5_dir=run_dir)
 
     # Stage 5 v5.2 & Stage 6
     run_stage5_v52(cfg, run_dir)

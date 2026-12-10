@@ -456,14 +456,14 @@ def build_ir_oof_tracks(
     seed = int(cfg["project"]["seed"])
     by_grp: Dict[str, Dict[str, List[Dict[str, Any]]]] = collections.defaultdict(dict)
     for rec in manifest["train"]["IR"]:
-        rel_k = str(Path(rec["rel_image_path"]).relative_to(cfg["paths"]["train_root"]))
+        rel_k = f"IR/image/{rec['frame_id']}.jpg"
         by_grp[rec["group"]][rel_k] = rec["objects"]
 
     tr_map: Dict[Tuple[str, int], int] = {}
     offset = 0
     for grp in sorted(by_grp.keys()):
         geo_g = by_grp[grp]
-        res = build_gray_tracks(geo_g, train_root, tcfg, seed=seed)
+        res = build_gray_tracks(geo_g, sorted(geo_g.keys()), train_root, None, tcfg, seed=seed)
         if len(res["T"]):
             for k, i, t in zip(res["key"], res["idx"], res["T"]):
                 img_id = Path(str(k)).name
