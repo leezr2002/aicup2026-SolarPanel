@@ -1,0 +1,168 @@
+# AI CUP 2026 Solar Panel Defect Detection & Root-Cause Analysis (TEAM_10967 — Clean v5.2)
+# All paths are relative to the repository root (no hardcoded absolute paths).
+
+project:
+  name: "aicup2026_solarpanel_team10967_v52"
+  seed: 2026
+  deterministic: true
+  device: "cuda:0"
+  num_workers: 4
+
+paths:
+  train_root: "data/9_16_train_set/train"
+  test_root: "data/9_30_test_set/9_30_test_set"
+  train_groups_csv: "data/SolarDefectDataset_supplement/train_groups.csv"
+  test_images_csv: "data/evaluation_kit/author-kit_1012/test_images.csv"
+  official_checker: "data/evaluation_kit/author-kit_1012/make_submission.py"
+  # Optional local pretrained caches (auto-downloads official torchvision / HuggingFace weights if absent)
+  torch_cache_dir: "cache/torch"
+  pretrained_maskrcnn: "cache/torch/hub/checkpoints/maskrcnn_resnet50_fpn_v2_coco-73cbd019.pth"
+  pretrained_effnet_v2_s: "cache/torch/hub/checkpoints/efficientnet_v2_s-dd5fe13b.pth"
+  pretrained_convnext_tiny: "cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth"
+  offline_bert_dir: "cache/bert-base-chinese"
+  weights_dir: "weights"
+  output_root: "runs"
+
+cv:
+  # Group-disjoint 3-fold splits built strictly from train_groups.csv (zero same-farm leakage)
+  eo_folds:
+    fold_G01: ["G01", "G05", "G08", "G11"]
+    fold_G04: ["G04", "G02", "G06", "G09", "G12"]
+    fold_G07: ["G07", "G03", "G10"]
+  ir_folds:
+    fold_G01G02: ["G01", "G02", "G05", "G08"]
+    fold_G03: ["G03", "G06", "G07", "G09", "G11"]
+    fold_G04: ["G04", "G10", "G12"]
+
+stage0_prep:
+  palette_bins: 256
+  palette_lut_size: 32
+  palette_sample_frames: 200
+  colored_sat_threshold: 12.0
+  fg_sum_threshold: 30
+  reason_bank_use_bert_if_available: true
+
+stage1_geo:
+  fg_threshold:
+    IR: 12
+    EO: 18
+  detector:
+    arch: "maskrcnn_resnet50_fpn_v2"
+    epochs:
+      IR: 15
+      EO: 24
+    batch_size: 4
+    grad_accum_steps: 2
+    lr: 1.5e-4
+    max_side:
+      IR: 640
+      EO: 768
+  unet_splitter:
+    steps: 6000
+    batch_size: 12
+    crop_size: 384
+    shrink_ratio: 0.18
+    lr: 1.5e-3
+    ema_start_frac: 0.6
+  corner_refiner:
+    steps: 12000
+    batch_size: 128
+    crop_size: 144
+    context_scale: 1.32
+    lr: 1.5e-3
+    include_border_polygons: true
+  postprocess:
+    IR:
+      qmin: 0.50
+      size_w: 0.15
+      raster_lam: 5.0
+      frac_clip: [0.10, 0.40]
+      mean_frac: 0.33
+    EO:
+      qmin: 0.60
+      size_w: 0.15
+      ir_area_ratio: 4.4
+      raster_lam: 0.30
+      frac_clip: [0.45, 0.51]
+      mean_frac: 0.48
+    min_poly_area: 20.0
+
+stage2_track:
+  colored:
+    patch_w: 32
+    patch_h: 56
+    min_edge_corr: 0.36
+    runner_up_ratio: 1.35
+    min_pair_matches: 8
+    triangle_tol_px: 8.0
+    inlier_residual_px: 15.0
+    cluster_tol_xy: [13.0, 20.0]
+  gray:
+    include_single_panel_frames: true
+    min_corr: 0.35
+    min_z: 1.10
+    cycle_consistency_min: 0.60
+
+stage3_eo:
+  arch: "efficientnet_v2_s"
+  image_size: 320
+  epochs: 10
+  samples_per_epoch: 5120
+  batch_size: 32
+  backbone_lr: 4.0e-5
+  head_lr: 2.5e-4
+  weight_decay: 1.0e-4
+  freeze_bn_stats: false
+  sampling_ratio_normal_to_anom: [1.0, 0.6]
+  reason_loss_weight: 0.35
+  seeds: [2026, 2027]
+  min_cause_recall_floor: 0.15
+  # Calibrated strictly via Honest Nested Group-CV (median of 3 inner folds)
+  calibrated_threshold: 0.7438
+
+stage4_ir_base:
+  arch: "efficientnet_v2_s"
+  image_size: 320
+  epochs: 10
+  samples_per_epoch: 5120
+  batch_size: 32
+  backbone_lr: 3.0e-5
+  head_lr: 1.5e-4
+  weight_decay: 1.0e-4
+  sampling_ratio_normal_to_anom: [1.0, 0.6]
+  reason_loss_weight: 0.30
+  train_palette_aug_prob: 0.50
+  freeze_bn_stats: true
+  seeds: [2026, 2027]
+  # Calibrated strictly via Honest Nested Group-CV (median of 3 inner folds)
+  calibrated_threshold_gray: 0.2211
+  calibrated_threshold_colsim: 0.1734
+  gray_rules:
+    strip_score_thr: 2.95
+    strip_step_thr: 29.0
+    strip_pos_thirds_tol: [0.07, 0.08]
+    match_hot_min_corr: 0.58
+    match_hot_min_share: 0.85
+    match_hot_min_amp: 25.0
+    match_hot_min_views: 3
+    enable_match_norm_deletion: false
+    track_consensus_min_views: 3
+    track_consensus_min_frac: 0.50
+
+stage5_ir_colored:
+  # STRICTLY ZERO Public LB readings and ZERO spatial coordinates (gx, gy)
+  use_spatial_coords: false
+  use_public_lb_calibration: false
+  self_training:
+    rounds: 2
+    n_folds: 5
+    seeds: [2026, 2027]
+    use_importance_weighted_bce: true
+
+stage6_assemble:
+  unify_module_label: true
+  unify_module_reason: true
+  protect_unmapped_panels: true
+  enable_eo_ir_reason_routing: false
+  run_official_check: true
+  output_filename: "submission.json"

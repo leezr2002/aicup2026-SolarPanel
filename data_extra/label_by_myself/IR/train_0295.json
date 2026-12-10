@@ -1,0 +1,312 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          489.21086129089906,
+          122.24535841409535
+        ],
+        [
+          528.1097242472125,
+          138.10412561936164
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          322.1400974120885,
+          179.13857173878574
+        ],
+        [
+          332.77031760950695,
+          187.74398808907682
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          321.6338964503067,
+          51.575929369765234
+        ],
+        [
+          330.7455137623796,
+          60.68754668183813
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          245.1975512212508,
+          182.68197847125856
+        ],
+        [
+          256.8401733422328,
+          192.29979674511327
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          171.28805796767733,
+          62.68014290689357
+        ],
+        [
+          179.78062696980047,
+          70.7257345931155
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          99.33037441288916,
+          189.12801278173225
+        ],
+        [
+          107.98089344403103,
+          197.77853181287412
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          98.75367314414638,
+          70.32755142071741
+        ],
+        [
+          110.28769851900219,
+          78.40136918311649
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          485.7124433295396,
+          59.77713322126783
+        ],
+        [
+          496.7971622527384,
+          70.07008650709525
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          556.9713506929601,
+          57.40183630915385
+        ],
+        [
+          568.0560696161589,
+          69.27832086972393
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          488.0877402416537,
+          180.91727573908258
+        ],
+        [
+          502.3395217143377,
+          190.41846338753857
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          562.5137101545595,
+          181.70904137645374
+        ],
+        [
+          579.1407885393576,
+          191.21022902490978
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_point",
+      "points": [
+        [
+          245.19383127894767,
+          56.83067792968378
+        ],
+        [
+          252.40536974048615,
+          56.27594420187313
+        ],
+        [
+          252.77519222569325,
+          64.5969501190329
+        ],
+        [
+          245.00892003634414,
+          65.15168384684354
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_region",
+      "points": [
+        [
+          261.09619814285304,
+          56.27594420187313
+        ],
+        [
+          285.1346596813146,
+          54.611743018441175
+        ],
+        [
+          286.61394962214297,
+          176.09842940897371
+        ],
+        [
+          262.3905768410779,
+          178.13245307761278
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_point",
+      "points": [
+        [
+          170.16212401686892,
+          185.53960719091512
+        ],
+        [
+          177.84851909757606,
+          185.28339402155822
+        ],
+        [
+          177.84851909757606,
+          194.5070681184068
+        ],
+        [
+          170.67455035558274,
+          194.7632812877637
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_region",
+      "points": [
+        [
+          141.21003587953865,
+          187.07688620705656
+        ],
+        [
+          144.04059903786955,
+          307.24715847438034
+        ],
+        [
+          166.06271330715845,
+          306.72843629673116
+        ],
+        [
+          163.23215014882751,
+          186.55816402940735
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "oriented_rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0295.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

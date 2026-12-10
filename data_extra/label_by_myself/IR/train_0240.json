@@ -1,0 +1,28 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "hotspot_point",
+      "points": [
+        [
+          275.2247121445341,
+          290.15945054279405
+        ],
+        [
+          278.0913788112007,
+          292.89278387612734
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0240.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

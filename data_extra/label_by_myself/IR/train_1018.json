@@ -1,0 +1,82 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          244.8809215532577,
+          320.131434549632
+        ],
+        [
+          269.7757322124442,
+          344.6756140727736
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          117.2511880329211,
+          185.83970944444263
+        ],
+        [
+          141.094105283973,
+          299.09356638693913
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          448.29445308340865,
+          227.42239676142313
+        ],
+        [
+          470.26594952046327,
+          250.58154165453476
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          137.75972141613465,
+          160.18572257690076
+        ],
+        [
+          161.55542658154383,
+          207.19674985490423
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_1018.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

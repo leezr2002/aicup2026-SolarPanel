@@ -1,0 +1,98 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "hotspot_region",
+      "points": [
+        [
+          266.74608477544456,
+          232.56480609033886
+        ],
+        [
+          269.91693458650485,
+          357.1792036649955
+        ],
+        [
+          293.9889217881266,
+          356.5666849066845
+        ],
+        [
+          290.8180719770664,
+          231.95228733202782
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "oriented_rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_region",
+      "points": [
+        [
+          147.4412468233544,
+          359.3849094252378
+        ],
+        [
+          153.8219072273212,
+          475.1938957572359
+        ],
+        [
+          175.62349200888752,
+          473.9927065130725
+        ],
+        [
+          169.24283160492072,
+          358.1837201810744
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "oriented_rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_point",
+      "points": [
+        [
+          175.31035595127048,
+          359.07177336762084
+        ],
+        [
+          185.01757373739855,
+          368.1527190385148
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "hotspot_point",
+      "points": [
+        [
+          250.46300977935874,
+          232.56480609033886
+        ],
+        [
+          260.48336362310386,
+          242.27202387646696
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0732.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

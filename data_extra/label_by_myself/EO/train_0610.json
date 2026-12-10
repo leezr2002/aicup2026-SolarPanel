@@ -1,0 +1,36 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "neglected_crack",
+      "points": [
+        [
+          1.075420590243814,
+          755.1455949798368
+        ],
+        [
+          254.85693319528582,
+          736.2380319546266
+        ],
+        [
+          298.2443660553815,
+          1080.0
+        ],
+        [
+          55.27710126251272,
+          1080.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0610.jpg",
+  "imageData": null,
+  "imageHeight": 1080,
+  "imageWidth": 1920
+}

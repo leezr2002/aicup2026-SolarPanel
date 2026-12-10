@@ -1,0 +1,22 @@
+# Competition data (must be obtained from AI CUP 2026 official portal)
+data/
+
+# Downloaded model weights & local pretrained caches
+weights/
+cache/
+
+# Generated run outputs & logs
+runs/
+*.pt
+*.pth
+*.npy
+*.npz
+*.tar.gz
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.tmp

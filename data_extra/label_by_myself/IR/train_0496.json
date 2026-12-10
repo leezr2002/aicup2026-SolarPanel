@@ -1,0 +1,28 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          465.79476861166995,
+          176.0201207243461
+        ],
+        [
+          488.5982562038899,
+          198.1529175050302
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0496.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

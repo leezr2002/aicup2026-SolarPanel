@@ -1,0 +1,36 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          465.8776056123809,
+          176.77216393756487
+        ],
+        [
+          464.45891775574677,
+          198.40715375123287
+        ],
+        [
+          486.54944023770383,
+          199.8557126025089
+        ],
+        [
+          487.96812809433794,
+          178.2207227888409
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "oriented_rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0229.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

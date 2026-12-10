@@ -1,0 +1,226 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          21.820441981714424,
+          252.9115508950285
+        ],
+        [
+          150.12476177539594,
+          282.5698358724624
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          76.62379465740752,
+          290.9515251052155
+        ],
+        [
+          99.18988105328116,
+          309.6491395475108
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          333.2324342447705,
+          360.58402026962557
+        ],
+        [
+          364.8249551989936,
+          390.24230524705945
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          237.81012605650488,
+          363.8077468976075
+        ],
+        [
+          300.99516796495107,
+          394.1107772006378
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          90.80819182052808,
+          368.32096417678224
+        ],
+        [
+          121.7559674491548,
+          396.68975850302337
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          289.38975210421603,
+          283.2145811980588
+        ],
+        [
+          315.824310453668,
+          309.0043942219144
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          485.39233108551844,
+          276.12238261649856
+        ],
+        [
+          513.7611254117595,
+          304.4911769427397
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          151.10219200595122,
+          219.85197192256305
+        ],
+        [
+          185.33786079576015,
+          250.90292733657583
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          495.84741493588757,
+          349.62904198625733
+        ],
+        [
+          524.5098353180531,
+          380.6799974002701
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          548.3951856365245,
+          461.8901884830726
+        ],
+        [
+          573.8728926428939,
+          491.3487872091873
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          202.85378436263915,
+          250.90292733657583
+        ],
+        [
+          393.93658691040986,
+          280.3615260626905
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "benign_hot",
+      "points": [
+        [
+          87.40792449002765,
+          87.68636682702167
+        ],
+        [
+          119.25505824798944,
+          215.07490185886883
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0555.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 640
+}

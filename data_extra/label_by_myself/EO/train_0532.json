@@ -1,0 +1,40 @@
+{
+  "version": "7.8.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "neglected_crack",
+      "points": [
+        [
+          1.932751470554468,
+          395.1131414355012
+        ],
+        [
+          224.5072600311125,
+          391.942564390479
+        ],
+        [
+          275.2364927514676,
+          809.8246189244041
+        ],
+        [
+          30.467944875754213,
+          809.8246189244041
+        ],
+        [
+          1.298636061550031,
+          642.4181509472323
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "..\\image\\train_0532.jpg",
+  "imageData": null,
+  "imageHeight": 1080,
+  "imageWidth": 1920
+}
