@@ -36,14 +36,15 @@ OFFLINE_BERT_DIR = PROJECT_ROOT / "cache" / "bert-base-chinese"
 class OfficialBERTSentenceScorer:
     """Cached exact official BERTScore F1 (bert-base-chinese, layer 8, rescaled with baseline)."""
 
-    def __init__(self, device: str = "cpu"):
+    def __init__(self, device: str = "cpu", offline_bert_dir: Optional[Path] = None):
         if VENDOR_PY.is_dir() and str(VENDOR_PY) not in sys.path:
             sys.path.insert(0, str(VENDOR_PY))
         import bert_score
         from bert_score import BERTScorer
 
         baseline_tsv = Path(bert_score.__file__).parent / "rescale_baseline" / "zh" / "bert-base-chinese.tsv"
-        model_id = str(OFFLINE_BERT_DIR) if OFFLINE_BERT_DIR.is_dir() else "bert-base-chinese"
+        bert_dir = offline_bert_dir if (offline_bert_dir is not None and offline_bert_dir.is_dir()) else OFFLINE_BERT_DIR
+        model_id = str(bert_dir) if bert_dir.is_dir() else "bert-base-chinese"
         kw = dict(model_type=model_id, num_layers=8, lang="zh", rescale_with_baseline=baseline_tsv.is_file(), device=device)
         if baseline_tsv.is_file():
             kw["baseline_path"] = str(baseline_tsv)

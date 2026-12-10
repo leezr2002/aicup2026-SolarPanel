@@ -52,7 +52,11 @@ def _copy_if_exists(src: Path, dst: Path) -> bool:
     return True
 
 
-def _build_cross_cause_robust_reason_bank(manifest: Dict[str, Any], out_path: Path) -> Path:
+def _build_cross_cause_robust_reason_bank(
+    manifest: Dict[str, Any],
+    out_path: Path,
+    offline_bert_dir: Path | None = None,
+) -> Path:
     """Build training-only cross-cause robust canonical reason bank (BERTScore L8 rescaled with lexical fallback)."""
     if out_path.is_file():
         return out_path
@@ -68,7 +72,7 @@ def _build_cross_cause_robust_reason_bank(manifest: Dict[str, Any], out_path: Pa
     try:
         from src.eval_benchmark import OfficialBERTSentenceScorer
 
-        scorer = OfficialBERTSentenceScorer(device="cpu")
+        scorer = OfficialBERTSentenceScorer(device="cpu", offline_bert_dir=offline_bert_dir)
         scorer.precompute_matrix(all_refs, all_refs)
         pair_score = dict(scorer._pair_cache)
         used_bert = True
@@ -80,15 +84,13 @@ def _build_cross_cause_robust_reason_bank(manifest: Dict[str, Any], out_path: Pa
 
     def _best_hm(target_cats: List[str]) -> Tuple[str, float, Dict[str, float]]:
         pool = sorted({r for c in target_cats for r in cause_refs.get(c, [])})
-        best_s, best_key, best_hm, best_vec = pool[0], (-1.0, -1.0), -1.0, {}
+        best_s, best_hm, best_vec = pool[0], -1.0, {}
         for cand in pool:
             vec = {c: max(pair_score[(cand, r)] for r in cause_refs[c]) for c in target_cats}
             vals = list(vec.values())
             hm = len(vals) / sum(1.0 / max(v, 1e-6) for v in vals) if all(v > 0 for v in vals) else 0.0
-            mean_all = float(np.mean([pair_score[(cand, r)] for c in target_cats for r in cause_refs[c]]))
-            key = (round(hm, 6), round(mean_all, 6))
-            if key > best_key:
-                best_key, best_hm, best_s, best_vec = key, hm, cand, vec
+            if hm > best_hm:
+                best_hm, best_s, best_vec = hm, cand, vec
         return best_s, best_hm, best_vec
 
     eo_canon, eo_hm, eo_vec = _best_hm(list(EO_CATEGORIES))
@@ -506,7 +508,7 @@ def run_mode_infer(cfg: Dict[str, Any], weights_dir: Path, run_dir: Path) -> int
     rb_p = run_dir / "stage0_prep" / "reason_bank.json"
     if rb_p.is_file():
         rb_p.unlink()
-    _build_cross_cause_robust_reason_bank(manifest, rb_p)
+    _build_cross_cause_robust_reason_bank(manifest, rb_p, offline_bert_dir=resolve_path(cfg["paths"]["offline_bert_dir"]))
 
     # Stage 1: copy released geometry weights -> run_stage1 automatically skips training and runs full test inference!
     s1_w = weights_dir / "stage1_geo"
@@ -555,7 +557,7 @@ def run_mode_train(cfg: Dict[str, Any], run_dir: Path) -> int:
     rb_p = run_dir / "stage0_prep" / "reason_bank.json"
     if rb_p.is_file():
         rb_p.unlink()
-    _build_cross_cause_robust_reason_bank(manifest, rb_p)
+    _build_cross_cause_robust_reason_bank(manifest, rb_p, offline_bert_dir=resolve_path(cfg["paths"]["offline_bert_dir"]))
 
     # Stage 1 & Stage 2
     run_stage1(cfg, run_dir, mode="full")

@@ -9,6 +9,6 @@ pyyaml>=6.0.0
 scikit-learn>=1.5.0
 torch>=2.4.0
 torchvision>=0.19.0
-# Optional for exact official BERTScore medoid selection & offline evaluation:
+# Required for exact official BERTScore medoid selection (Stage 0) & offline F1_TEXT evaluation:
 bert-score>=0.3.13
 transformers>=4.44.0

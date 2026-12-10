@@ -79,8 +79,8 @@ aicup2026-SolarPanel/
 ├── data/                                # ← 請放置 AI CUP 2026 官方競賽資料集
 │   ├── 9_16_train_set/
 │   │   └── train/
-│   │       ├── EO/{image/, json/}       # 1,046 張訓練 EO 影像與官方標註
-│   │       └── IR/{image/, json/}       # 1,046 張訓練 IR 影像與官方標註
+│   │       ├── EO/{image/, label/}      # 1,046 張訓練 EO 影像與官方標註
+│   │       └── IR/{image/, label/}      # 1,046 張訓練 IR 影像與官方標註
 │   ├── 9_30_test_set/
 │   │   └── 9_30_test_set/
 │   │       └── test/
@@ -125,7 +125,7 @@ python -B reproduce.py --mode test
 python -B reproduce.py --mode quick-verify --device cpu --run-name repro_quick_verify
 ```
 
-### 4.3 只用已訓練權重進行完整推論（GPU 建議 8–16 GB VRAM，約 2.95 小時）
+### 4.3 只用已訓練權重進行完整推論（GPU 建議 8–16 GB VRAM，約 3–4.9 小時）
 
 直接從原始測試影像（`1,392` 張）載入 `weights/` 中全部 23 個已訓練權重，依序執行 Stage 0（色盤與語料庫）→ Stage 1 幾何偵測與 RasterFit → Stage 2 追蹤 → Stage 3 EO v5 推論 → Stage 4 IR v5+v3+v2 推論與灰階物理規則 → Stage 5 v5.2 偽彩色 2 輪 OOF 自訓練 → Stage 6 組裝與官方檢核：
 
@@ -155,5 +155,5 @@ python -B reproduce.py --mode train --device cuda:0 --run-name repro_train_v52
 | :--- | :---: | :---: | :--- |
 | `--mode test` | `< 5 秒`（純 CPU） | 0 GB | 100% 決定性通過全部單元測試 |
 | `--mode quick-verify` | `~7–10 秒`（純 CPU） | 0 GB | **位元級 100% 一致**（SHA-256 完全相同） |
-| `--mode infer`（1,392 張測試影像全推論） | **`~177 分鐘`（`2.95 小時`，平均 `7.64 秒/張`）**<br>• Stage 1 IR/EO 幾何：`37.9 + 95.4 = 133.3 min`<br>• Stage 2 追蹤：`4.5 min`<br>• Stage 3 EO v5 推論：`15.0 min`<br>• Stage 4 IR 推論與規則：`~8.3 min`<br>• Stage 5 v5.2 2 輪 SSL：`16.1 min`<br>• Stage 6 組裝與檢查：`0.1 min` | `~5.8 GB` | Stage 1–4 推論結果確定；Stage 5 v5.2 含 GPU 測試時自訓練，在不同 GPU 架構／CUDA 版本下可能產生 `±1–3` 顆邊界偽彩色模組變動（預期總分差異 `< ±0.004`） |
+| `--mode infer`（1,392 張測試影像全推論） | **`~3–4.9 小時`**（視 PCIe / eGPU 與 CPU 核心速度而定；本機外接 RTX 5070 Ti 實測全程 `292.8 分鐘`）<br>• Stage 1 IR/EO 幾何：`36.1 + 143.3 min`<br>• Stage 2 追蹤：`~8.5 min`<br>• Stage 3 EO v5 推論：`15.6 min`<br>• Stage 4 IR 推論與規則：`59.6 min`<br>• Stage 5 v5.2 2 輪 SSL：`28.9 min`<br>• Stage 6 組裝與檢查：`0.1 min` | `~5.8 GB` | 同硬體環境完整 `--mode infer` 實測可 **100% 復現最終提交檔**；跨 GPU 架構／CUDA 版本時，Stage 5 v5.2 測試時自訓練可能產生 `±1–3` 顆邊界偽彩色模組變動（預期總分差異 `< ±0.004`） |
 | `--mode train`（全階段從零訓練＋推論） | **`~8.8 小時`**<br>• Stage 1 幾何訓練＋推論：`~2.2 h`<br>• Stage 3 EO v5 (10 模型)：`~1.1 h`<br>• Stage 4 IR v2+v3+v5 (35 模型)：`~4.2 h`<br>• Stage 2/5/6：`~0.4 h`（含快取建構與推論共約 `8.8 h`） | `~11.5 GB`<br>（`bfloat16` AMP） | 已固定隨機種子（`seed=2026`, `cudnn.deterministic=True`）；跨 GPU 硬體與 cuDNN 核心版本重新訓練可能產生輕微浮點非決定性差異（預估 `F1_TIoU` 變動範圍約 `±0.005–0.010`，`F1_TEXT` 維持 `1.0000`） |
